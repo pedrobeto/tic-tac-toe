@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Jogo da Velha</title>
+    <style>
+        /* ============================================
+           RESET E CONFIGURAÇÕES GERAIS
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #d4c5a0 0%, #c4a77d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ============================================
+           CONTAINER PRINCIPAL
+           ============================================ */
+        .container {
+            background-color: #f5f0e8;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(101, 67, 33, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #654321;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(101, 67, 33, 0.2);
+        }
+
+        .subtitle {
+            color: #8b7355;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        /* ============================================
+           TABULEIRO DO JOGO
+           ============================================ */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 30px auto;
+            max-width: 300px;
+            background-color: #8b7355;
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background-color: #f5f0e8;
+            border: none;
+            border-radius: 10px;
+            font-size: 3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #654321;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animação de hover */
+        .cell:hover:not(.disabled) {
+            background-color: #e8ddd4;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(101, 67, 33, 0.2);
+        }
+
+        /* Animação ao clicar */
+        .cell:active:not(.disabled) {
+            transform: scale(0.95);
+        }
+
+        /* Célula desabilitada */
+        .cell.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Animação ao marcar célula */
+        .cell.marked {
+            animation: markCell 0.4s ease;
+        }
+
+        @keyframes markCell {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Cores para X e O */
+        .cell.x {
+            color: #8b4513;
+        }
+
+        .cell.o {
+            color: #6b8e23;
+        }
+
+        /* Destaque para linha vencedora */
+        .cell.winner {
+            background-color: #d4a574;
+            animation: winnerPulse 1s ease infinite;
+        }
+
+        @keyframes winnerPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(212, 165, 116, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 20px 10px rgba(212, 165, 116, 0.4);
+            }
+        }
+
+        /* ============================================
+           INFORMAÇÕES DO JOGO
+           ============================================ */
+        .game-info {
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .current-player {
+            font-size: 1.3em;
+            color: #654321;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .status-message {
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-message.winner {
+            background-color: #d4a574;
+            color: #654321;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .status-message.draw {
+            background-color: #8b7355;
+            color: #f5f0e8;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           BOTÃO DE RESET
+           ============================================ */
+        .reset-btn {
+            background-color: #8b4513;
+            color: #f5f0e8;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        .reset-btn:hover {
+            background-color: #654321;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.4);
+        }
+
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ============================================
+           RESPONSIVIDADE
+           ============================================ */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .cell {
+                font-size: 2.5em;
+            }
+
+            .current-player {
+                font-size: 1.1em;
+            }
+
+            .status-message {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⭕ Tic Tac Toe ⭕</h1>
+        <p class="subtitle">Jogo da Velha</p>
+
+        <!-- Informações do jogo -->
+        <div class="game-info">
+            <div class="current-player" id="currentPlayer">Jogador X, sua vez!</div>
+            <div class="status-message" id="statusMessage"></div>
+        </div>
+
+        <!-- Tabuleiro do jogo -->
+        <div class="board" id="board">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+
+        <!-- Botão de reset -->
+        <button class="reset-btn" id="resetBtn">Novo Jogo</button>
+    </div>
+
+    <script>
+        /* ============================================
+           VARIÁVEIS GLOBAIS
+           ============================================ */
+        const board = document.getElementById('board');
+        const cells = document.querySelectorAll('.cell');
+        const currentPlayerEl = document.getElementById('currentPlayer');
+        const statusMessageEl = document.getElementById('statusMessage');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let gameBoard = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let moveCount = 0;
+
+        /* ============================================
+           COMBINAÇÕES VENCEDORAS
+           ============================================ */
+        const winningConditions = [
+            [0, 1, 2], // Linha superior
+            [3, 4, 5], // Linha do meio
+            [6, 7, 8], // Linha inferior
+            [0, 3, 6], // Coluna esquerda
+            [1, 4, 7], // Coluna do meio
+            [2, 5, 8], // Coluna direita
+            [0, 4, 8], // Diagonal principal
+            [2, 4, 6]  // Diagonal secundária
+        ];
+
+        /* ============================================
+           INICIALIZAÇÃO DO JOGO
+           ============================================ */
+        function initGame() {
+            // Adiciona event listeners às células
+            cells.forEach((cell, index) => {
+                cell.addEventListener('click', () => handleCellClick(index));
+            });
+
+            // Adiciona event listener ao botão de reset
+            resetBtn.addEventListener('click', resetGame);
+
+            // Atualiza a interface inicial
+            updateDisplay();
+        }
+
+        /* ============================================
+           TRATAMENTO DE CLIQUE NA CÉLULA
+           ============================================ */
+        function handleCellClick(index) {
+            // Verifica se o jogo está ativo e a célula está vazia
+            if (!gameActive || gameBoard[index] !== '') {
+                return;
+            }
+
+            // Marca a célula com o símbolo do jogador atual
+            gameBoard[index] = currentPlayer;
+            moveCount++;
+
+            // Atualiza a interface visual
+            updateCellDisplay(index);
+            
+            // Adiciona animação de marcação
+            cells[index].classList.add('marked');
+            setTimeout(() => {
+                cells[index].classList.remove('marked');
+            }, 400);
+
+            // Verifica condições de vitória ou empate
+            if (checkWinner()) {
+                endGame(`Jogador ${currentPlayer} venceu! 🎉`);
+                highlightWinningCells();
+            } else if (moveCount === 9) {
+                endGame('Empate! Ninguém venceu. 🤝');
+            } else {
+                // Alterna o jogador
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                updateDisplay();
+            }
+        }
+
+        /* ============================================
+           ATUALIZAÇÃO DA CÉLULA NO TABULEIRO
+           ============================================ */
+        function updateCellDisplay(index) {
+            const cell = cells[index];
+            cell.textContent = gameBoard[index];
+            cell.classList.add(gameBoard[index].toLowerCase());
+        }
+
+        /* ============================================
+           VERIFICAÇÃO DE VITÓRIA
+           ============================================ */
+        function checkWinner() {
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                
+                // Verifica se as três células da condição têm o mesmo valor e não estão vazias
+                if (
+                    gameBoard[a] !== '' &&
+                    gameBoard[a] === gameBoard[b] &&
+                    gameBoard[b] === gameBoard[c]
+                ) {
+                    return condition; // Retorna a combinação vencedora
+                }
+            }
+            return null; // Nenhum vencedor encontrado
+        }
+
+        /* ============================================
+           DESTAQUE DAS CÉLULAS VENCEDORAS
+           ============================================ */
+        function highlightWinningCells() {
+            const winningCombination = checkWinner();
+            if (winningCombination) {
+                winningCombination.forEach(index => {
+                    cells[index].classList.add('winner');
+                });
+            }
+        }
+
+        /* ============================================
+           FINALIZAÇÃO DO JOGO
+           ============================================ */
+        function endGame(message) {
+            gameActive = false;
+            statusMessageEl.textContent = message;
+            statusMessageEl.classList.add(message.includes('Empate') ? 'draw' : 'winner');
+            
+            // Desabilita todas as células
+            cells.forEach(cell => {
+                cell.classList.add('disabled');
+            });
+
+            // Atualiza o display do jogador atual
+            currentPlayerEl.textContent = '';
+        }
+
+        /* ============================================
+           ATUALIZAÇÃO DA INTERFACE
+           ============================================ */
+        function updateDisplay() {
+            if (gameActive) {
+                currentPlayerEl.textContent = `Jogador ${currentPlayer}, sua vez!`;
+            }
+        }
+
+        /* ============================================
+           RESET DO JOGO
+           ============================================ */
+        function resetGame() {
+            // Reseta as variáveis do jogo
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            moveCount = 0;
+
+            // Limpa todas as células
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x', 'o', 'disabled', 'winner', 'marked');
+            });
+
+            // Limpa as mensagens
+            statusMessageEl.textContent = '';
+            statusMessageEl.classList.remove('winner', 'draw');
+
+            // Atualiza o display
+            updateDisplay();
+        }
+
+        /* ============================================
+           INICIALIZA O JOGO QUANDO A PÁGINA CARREGA
+           ============================================ */
+        initGame();
+    </script>
+</body>
+</html>
